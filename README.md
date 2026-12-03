@@ -191,8 +191,8 @@ flowchart LR
 
 ### Step 1 — Clone the Repository
 ```bash
-git clone https://github.com/your-username/smart-heat-exchanger-nir-ai.git
-cd smart-heat-exchanger-nir-ai
+git clone https://github.com/Abhinav072004/Predictive-Maintenance-of-Heat-Exchanger-Networks-.git
+cd Predictive-Maintenance-of-Heat-Exchanger-Networks-
 ```
 
 ### Step 2 — Create & Activate a Virtual Environment
@@ -207,20 +207,26 @@ venv\Scripts\activate
 ```
 
 ### Step 3 — Install Dependencies
-Create a `requirements.txt` file:
-```text
-numpy>=1.24.0
-pandas>=2.0.0
-scikit-learn>=1.2.0
-xgboost>=1.7.0
-streamlit>=1.30.0
-plotly>=5.15.0
-joblib>=1.3.0
-```
-
-Then install:
 ```bash
 pip install -r requirements.txt
+```
+
+### Step 4 — (Optional) Pre-train the model
+The dashboard trains automatically on first launch, but you can also train from the CLI and see the model leaderboard:
+```bash
+python train.py                      # 3000 synthetic spectra, PLS vs RF vs XGBoost
+python train.py --samples 5000 --models pls xgboost --save-dataset
+```
+
+### Step 5 — Run the tests
+```bash
+pytest -q
+```
+
+### Docker
+```bash
+docker build -t hx-digital-twin .
+docker run -p 8501:8501 hx-digital-twin
 ```
 
 <details>
@@ -262,6 +268,20 @@ Once launched, open your browser to `http://localhost:8501` and you'll get:
 2. Watch the live spectral graph update in real time
 3. Observe the status banner and recommended action shift according to Algorithm 1
 4. Use the feedback log to see how the system "remembers" past states
+
+---
+
+### 📊 Model results (synthetic calibration set, 3000 spectra, 20 % hold-out)
+
+| Model | R² | RMSE (mg/L) | RPD |
+|---|---|---|---|
+| **PLS (12 LV)** | **0.999** | **5.6** | **41.1** |
+| Gradient boosting* (on 20 PCA scores) | 0.998 | 10.4 | 22.1 |
+| Random Forest (on 20 PCA scores) | 0.998 | 11.0 | 20.9 |
+
+<sub>*XGBoost when installed; otherwise the pipeline falls back to scikit-learn's HistGradientBoosting (used for this table).</sub>
+
+PLS wins because NIR absorbance is linear in concentration (Beer–Lambert). Run `python train.py` to reproduce the table; your exact numbers are written to `models/metrics.json`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the modelling details, including why SNV is disabled.
 
 ---
 
@@ -342,17 +362,28 @@ Yes — swap the synthetic data generator in the Data Collection module with you
 ## 📂 11. Project Structure
 
 ```
-smart-heat-exchanger-nir-ai/
-├── app.py                  # Unified entry point: data gen + training + dashboard
-├── requirements.txt        # Python dependencies
+Predictive-Maintenance-of-Heat-Exchanger-Networks-/
+├── app.py                  # Streamlit dashboard (Live Monitor, Fouling Simulation, Model, Feedback tabs)
+├── train.py                # CLI: generate data, benchmark models, save the best
+├── requirements.txt
+├── pyproject.toml          # pytest / ruff configuration
+├── Dockerfile
 ├── src/
-│   ├── data_collection.py  # Synthetic/real NIR & sensor data generation
-│   ├── ml_engine.py        # Model training & CaCO3 prediction
+│   ├── config.py           # Spectral grid, exchanger design, Algorithm 1 thresholds
+│   ├── data_collection.py  # Synthetic NIR spectra + sensor readings (swap for real probes)
+│   ├── preprocessing.py    # Savitzky-Golay derivative, SNV (sklearn transformers)
+│   ├── ml_engine.py        # PLS / Random Forest / XGBoost training, evaluation, inference
+│   ├── simulator.py        # ε-NTU heat transfer + Darcy-Weisbach pressure drop digital twin
+│   ├── fouling.py          # CaCO3 inverse solubility, precipitation, Kern-Seaton fouling
 │   ├── decision_engine.py  # Algorithm 1: decision & mitigation logic
-│   └── control.py          # Dynamic control command execution
-├── models/                 # Saved/trained model artifacts (.pkl)
-├── data/                   # Synthetic or logged sensor datasets
-└── README.md
+│   ├── control.py          # Dynamic control command execution
+│   ├── feedback.py         # Validation & feedback log
+│   ├── pipeline.py         # sense → predict → decide → act → log loop
+│   └── dashboard/plots.py  # Plotly figures
+├── tests/                  # pytest suite (data, ML, simulator, decision engine, end-to-end)
+├── docs/ARCHITECTURE.md    # Modelling details and design decisions
+├── models/                 # Trained model + metrics.json (generated)
+└── data/                   # Datasets and feedback log (generated)
 ```
 
 ---
