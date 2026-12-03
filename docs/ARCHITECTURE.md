@@ -40,11 +40,12 @@ A Beer–Lambert mixture on a 780–2500 nm grid (4 nm step, 431 points):
   temperature-dependent water bands. That turned probe temperature into a
   multiplicative error on the carbonate signal: about +10 mg/L at the cold
   inlet and −7 mg/L at the hot outlet, which is enough to fake a "Co ≠ Ci"
-  signal. Removing SNV brought the bias to below 1 mg/L.
+  signal. Removing SNV brought the bias to below 1 mg/L and cut test RMSE
+  from about 8.6 to 5.6 mg/L.
 * **Models compared:** PLS (12 latent variables), Random Forest and XGBoost
   (both on 20 PCA scores, because trees split poorly on 430 collinear
   wavelengths). Selection uses held-out RMSE, and 5-fold CV is reported too.
-* **Result:** PLS wins (R² ≈ 0.999, RMSE ≈ 8–9 mg/L, RPD > 20). This is
+* **Result:** PLS wins (R² ≈ 0.999, RMSE ≈ 5.6 mg/L, RPD ≈ 41). This is
   expected: the signal is linear in concentration (Beer–Lambert), which is
   exactly PLS's assumption. Tree ensembles give piecewise-constant predictions
   and lose resolution after PCA compression. They become relevant with real
@@ -86,7 +87,7 @@ signals are never exactly equal:
 
 | Predicate | Tolerance | Rationale |
 |---|---|---|
-| Co = Ci | \|Co − Ci\| ≤ 20 mg/L | σ(Co − Ci) ≈ 7.5 mg/L from model noise → ~2.7σ |
+| Co = Ci | \|Co − Ci\| ≤ 20 mg/L | σ(Co − Ci) ≈ 7 mg/L from model noise → ~2.8σ |
 | Co ≫ Ci | Co − Ci > 60 mg/L | Clearly beyond noise |
 | ΔP = 0 | excess ΔP ≤ 0.05 bar | Reached at Rf ≈ 1.3×10⁻⁴ m²K/W |
 | ΔT = Exᵣ | \|ΔT − Exᵣ\| ≤ 0.5 °C | Reached at Rf ≈ 1×10⁻⁴ m²K/W |
