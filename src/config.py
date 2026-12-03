@@ -76,7 +76,8 @@ class ExchangerDesign:
     u_clean_w_m2k: float = 850.0          # clean overall heat-transfer coefficient
     tube_inner_diameter_m: float = 0.019  # clean tube ID
     tube_length_m: float = 4.0
-    n_tubes: int = 100
+    n_tubes: int = 80
+    n_passes: int = 4
     hot_flow_kg_s: float = 4.0            # process fluid (shell side)
     hot_cp_j_kgk: float = 2500.0
     hot_inlet_temp_c: float = 90.0
