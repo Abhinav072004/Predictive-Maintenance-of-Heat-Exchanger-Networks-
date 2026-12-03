@@ -13,6 +13,10 @@
 [![Paper](https://img.shields.io/badge/Paper-FFHMT%202025%20No.173-orange.svg)](https://doi.org/10.11159/ffhmt25.173)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-contributing)
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://heatexchangerdigitaltwin.streamlit.app/)
+
+### 🚀 [Live Demo → heatexchangerdigitaltwin.streamlit.app](https://heatexchangerdigitaltwin.streamlit.app/)
+
 <p>
   <em>An end-to-end digital twin and real-time monitoring platform for shell-and-tube heat exchangers, integrating NIR Spectroscopy (780 nm – 2500 nm) with Machine Learning to predict CaCO₃ concentrations and trigger automated interventions.</em>
 </p>
