@@ -19,6 +19,8 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt
+      - name: Show key package versions
+        run: python -c "import streamlit, sklearn, xgboost, plotly; print(streamlit.__version__, sklearn.__version__, xgboost.__version__, plotly.__version__)"
       - name: Run tests
         run: pytest -q
       - name: Train model (smoke test)
