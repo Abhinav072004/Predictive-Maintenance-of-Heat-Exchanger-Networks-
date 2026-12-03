@@ -58,7 +58,11 @@ def _boosted_regressor(seed: int):
 
 def build_pipeline(name: str, seed: int = config.RANDOM_SEED) -> Pipeline:
     """Return an unfitted preprocessing + regression pipeline."""
-    prep = ("prep", SpectralPreprocessor(n_aux=len(AUX_FEATURES)))
+    # SNV is deliberately off: it divides each spectrum by its own std, which is
+    # dominated by the temperature-dependent water bands. That couples probe
+    # temperature into the carbonate signal and caused a +/-10 mg/L bias between
+    # the cold inlet and the hot outlet probe. SG derivative alone is unbiased.
+    prep = ("prep", SpectralPreprocessor(n_aux=len(AUX_FEATURES), use_snv=False))
     if name == "pls":
         return Pipeline([prep, ("scale", StandardScaler()), ("model", PLSRegression(n_components=12))])
     if name == "random_forest":
