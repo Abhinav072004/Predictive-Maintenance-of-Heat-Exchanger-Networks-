@@ -9,6 +9,8 @@ from src import config  # noqa: E402
 from src.data_collection import generate_dataset  # noqa: E402
 from src.ml_engine import save_model, train_models  # noqa: E402
 
+APP = str(config.ROOT_DIR / "app.py")
+
 
 @pytest.fixture(scope="module", autouse=True)
 def trained_model():
@@ -23,7 +25,7 @@ def banner(at: AppTest) -> str:
 
 
 def test_app_renders_all_tabs_without_exceptions():
-    at = AppTest.from_file("app.py", default_timeout=300).run()
+    at = AppTest.from_file(APP, default_timeout=300).run()
     assert not at.exception, [e.value for e in at.exception]
     assert len(at.tabs) == 4
     assert "NORMAL" in banner(at)
@@ -34,7 +36,7 @@ def test_app_renders_all_tabs_without_exceptions():
     [(300.0, 0.0, "LOW CALCIFICATION"), (300.0, 5.0, "HIGH CALCIFICATION"), (500.0, 0.0, "CRITICAL")],
 )
 def test_sidebar_drives_algorithm_1(ci, rf, expected):
-    at = AppTest.from_file("app.py", default_timeout=300).run()
+    at = AppTest.from_file(APP, default_timeout=300).run()
     at.sidebar.slider[3].set_value(ci)
     at.sidebar.slider[4].set_value(rf)
     at.run()
@@ -43,7 +45,7 @@ def test_sidebar_drives_algorithm_1(ci, rf, expected):
 
 
 def test_manual_override_mode():
-    at = AppTest.from_file("app.py", default_timeout=300).run()
+    at = AppTest.from_file(APP, default_timeout=300).run()
     at.sidebar.radio[0].set_value("Manual sensor override").run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("Outlet pressure" in s.label for s in at.sidebar.slider)
