@@ -201,9 +201,16 @@ class CaCO3Predictor:
 
 
 def load_or_train(path: Path = config.MODEL_PATH, n_samples: int = config.TRAINING.n_samples) -> CaCO3Predictor:
-    """Load a saved model, or generate data and train one on first launch."""
+    """Load a saved model, or generate data and train one on first launch.
+
+    A pickle produced by a different scikit-learn version may fail to load;
+    in that case the model is simply retrained.
+    """
     if path.exists():
-        return CaCO3Predictor.load(path)
+        try:
+            return CaCO3Predictor.load(path)
+        except Exception as exc:  # noqa: BLE001 - any unpickling problem -> retrain
+            print(f"Could not load {path} ({exc!r}); retraining.")
     from src.data_collection import generate_dataset
 
     result = train_models(generate_dataset(n_samples))
