@@ -79,3 +79,65 @@ def generate_spectrum(
 def spectral_band_info() -> dict[str, tuple[SpectralBand, ...]]:
     """Return the band definitions (handy for plotting annotations)."""
     return {"water": config.WATER_BANDS, "carbonate": config.CARBONATE_BANDS}
+
+
+def spectral_column_names(wl: np.ndarray = config.WAVELENGTHS) -> list[str]:
+    return [f"nm_{int(w)}" for w in wl]
+
+
+def generate_dataset(
+    n_samples: int = config.TRAINING.n_samples,
+    conc_range: tuple[float, float] = config.TRAINING.conc_range_mg_l,
+    temp_range: tuple[float, float] = config.TRAINING.temp_range_c,
+    seed: int = config.RANDOM_SEED,
+) -> pd.DataFrame:
+    """Build a labelled calibration set: spectrum + temperature -> CaCO3 (mg/L).
+
+    Columns: ``caco3_mg_l`` (target), ``temp_c`` and one column per wavelength.
+    """
+    rng = np.random.default_rng(seed)
+    conc = rng.uniform(*conc_range, size=n_samples)
+    temps = rng.uniform(*temp_range, size=n_samples)
+    spectra = np.vstack([generate_spectrum(c, t, rng) for c, t in zip(conc, temps)])
+
+    df = pd.DataFrame(spectra, columns=spectral_column_names())
+    df.insert(0, "temp_c", temps)
+    df.insert(0, "caco3_mg_l", conc)
+    return df
+
+
+@dataclass
+class SensorReading:
+    """One synchronized snapshot from the inlet and outlet probes."""
+
+    t_in_c: float
+    t_out_c: float
+    p_in_bar: float
+    p_out_bar: float
+    spectrum_in: np.ndarray
+    spectrum_out: np.ndarray
+    true_ci_mg_l: float | None = None  # known only in simulation
+    true_co_mg_l: float | None = None
+
+
+def collect_reading(
+    ci_mg_l: float,
+    co_mg_l: float,
+    t_in_c: float,
+    t_out_c: float,
+    p_in_bar: float,
+    p_out_bar: float,
+    rng: np.random.Generator | None = None,
+) -> SensorReading:
+    """Simulate a synchronized read-out of all inlet/outlet sensors."""
+    rng = rng if rng is not None else np.random.default_rng()
+    return SensorReading(
+        t_in_c=t_in_c,
+        t_out_c=t_out_c,
+        p_in_bar=p_in_bar,
+        p_out_bar=p_out_bar,
+        spectrum_in=generate_spectrum(ci_mg_l, t_in_c, rng),
+        spectrum_out=generate_spectrum(co_mg_l, t_out_c, rng),
+        true_ci_mg_l=ci_mg_l,
+        true_co_mg_l=co_mg_l,
+    )
