@@ -1,0 +1,19 @@
+name: Deploy
+
+# Streamlit Community Cloud redeploys automatically on every push to main.
+# This job records that deployment on GitHub so the live link appears in the
+# repository's "Deployments" sidebar.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  streamlit-cloud:
+    runs-on: ubuntu-latest
+    environment:
+      name: streamlit-cloud
+      url: https://heatexchangerdigitaltwin.streamlit.app/
+    steps:
+      - name: Record Streamlit Cloud deployment
+        run: echo "Live app -> https://heatexchangerdigitaltwin.streamlit.app/"
