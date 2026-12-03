@@ -97,7 +97,7 @@ DESIGN = ExchangerDesign()
 @dataclass(frozen=True)
 class DecisionThresholds:
     th_c_mg_l: float = 400.0          # critical inlet CaCO3 concentration (Th_c)
-    conc_equal_tol_mg_l: float = 15.0  # |Co - Ci| below this counts as "Co = Ci"
+    conc_equal_tol_mg_l: float = 20.0  # |Co - Ci| below this counts as "Co = Ci" (~2.7 sigma of model noise)
     conc_high_delta_mg_l: float = 60.0  # Co - Ci above this counts as "Co >> Ci"
     dp_zero_tol_bar: float = 0.05      # excess pressure drop treated as "0"
     dt_equal_tol_c: float = 0.5        # |dT - Ex_r| below this counts as "dT = Ex_r"
