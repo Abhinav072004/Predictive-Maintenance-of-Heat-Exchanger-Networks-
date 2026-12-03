@@ -25,6 +25,10 @@ from src.simulator import OperatingPoint, simulate_state
 
 st.set_page_config(page_title="Heat Exchanger Digital Twin", page_icon="🌊", layout="wide")
 
+# Streamlit >= 1.50 replaced `use_container_width=True` with `width="stretch"`.
+_ST_VERSION = tuple(int(p) for p in st.__version__.split(".")[:2])
+STRETCH = {"width": "stretch"} if _ST_VERSION >= (1, 50) else {"use_container_width": True}
+
 BANNER = {
     Status.NORMAL: ("✅", "success"),
     Status.LOW: ("⚡", "warning"),
@@ -95,19 +99,19 @@ def live_monitor_tab(pipe: MonitoringPipeline, x: dict) -> None:
     c2.metric("Predicted Co", f"{res.co_pred_mg_l:.0f} mg/L", f"{res.co_pred_mg_l - x['co']:+.0f} vs true",
               delta_color="off")
     c3.metric("ΔT / Exᵣ", f"{res.delta_t_c:.2f} °C", f"{res.delta_t_c - x['exr']:+.2f} vs Exᵣ")
-    c4.metric("Excess ΔP", f"{res.excess_dp_bar:.3f} bar", delta_color="inverse",
+    c4.metric("Excess ΔP", f"{res.excess_dp_bar:.3f} bar", delta_color="off",
               delta=f"{(x['pi'] - x['po']):.3f} bar total")
 
     left, right = st.columns([2, 1])
     with left:
         st.plotly_chart(plots.spectrum_figure(reading.spectrum_in, reading.spectrum_out),
-                        use_container_width=True)
+                        **STRETCH)
         st.plotly_chart(plots.carbonate_zoom_figure(reading.spectrum_in, reading.spectrum_out),
-                        use_container_width=True)
+                        **STRETCH)
     with right:
         th = config.THRESHOLDS.th_c_mg_l
-        st.plotly_chart(plots.gauge_figure(res.ci_pred_mg_l, "Inlet CaCO3", th, 800), use_container_width=True)
-        st.plotly_chart(plots.gauge_figure(res.co_pred_mg_l, "Outlet CaCO3", th, 800), use_container_width=True)
+        st.plotly_chart(plots.gauge_figure(res.ci_pred_mg_l, "Inlet CaCO3", th, 800), **STRETCH)
+        st.plotly_chart(plots.gauge_figure(res.co_pred_mg_l, "Outlet CaCO3", th, 800), **STRETCH)
         st.markdown("**🧾 Control command**")
         st.json(cmd.to_dict())
 
@@ -146,7 +150,7 @@ def fouling_tab() -> None:
     noise = c5.slider("Ci fluctuation σ (mg/L)", 0.0, 40.0, 8.0, 1.0)
 
     df = run_scenario(hours, ci, ti, flow, noise, config.RANDOM_SEED)
-    st.plotly_chart(plots.fouling_history_figure(df), use_container_width=True)
+    st.plotly_chart(plots.fouling_history_figure(df), **STRETCH)
 
     counts = df.status.value_counts()
     cols = st.columns(len(Status))
@@ -177,7 +181,7 @@ def model_tab() -> None:
     if config.METRICS_PATH.exists():
         metrics = json.loads(config.METRICS_PATH.read_text())
         st.write(f"Deployed model: **{metrics['best_model']}**")
-        st.dataframe(pd.DataFrame(metrics["leaderboard"]).round(3), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(metrics["leaderboard"]).round(3), **STRETCH, hide_index=True)
         if not metrics.get("xgboost_available", True):
             st.caption("xgboost not installed — the 'xgboost' row used sklearn HistGradientBoosting.")
     y, y_hat = validation_set()
@@ -187,7 +191,7 @@ def model_tab() -> None:
     c2.metric("RMSE", f"{m['rmse']:.1f} mg/L")
     c3.metric("MAE", f"{m['mae']:.1f} mg/L")
     c4.metric("RPD", f"{m['rpd']:.1f}", help="Ratio of performance to deviation; > 3 is good for NIR")
-    st.plotly_chart(plots.parity_figure(y, y_hat), use_container_width=True)
+    st.plotly_chart(plots.parity_figure(y, y_hat), **STRETCH)
 
 
 # --------------------------------------------------------------------------- #
@@ -206,7 +210,7 @@ def feedback_tab(pipe: MonitoringPipeline) -> None:
         c1.metric("Logged readings", summary["n"])
         c2.metric("Online MAE", f"{summary['mae_mg_l']:.1f} mg/L")
         c3.metric("Bias", f"{summary['bias_mg_l']:+.1f} mg/L")
-    st.dataframe(log.iloc[::-1], use_container_width=True, hide_index=True)
+    st.dataframe(log.iloc[::-1], **STRETCH, hide_index=True)
     c1, c2 = st.columns(2)
     c1.download_button("⬇️ Download log", log.to_csv(index=False), "feedback_log.csv", "text/csv")
     if c2.button("🗑️ Clear log"):

@@ -60,7 +60,7 @@ def gauge_figure(value: float, title: str, threshold: float, max_value: float) -
             "threshold": {"line": {"color": "#a50e0e", "width": 3}, "value": threshold},
         },
     ))
-    fig.update_layout(height=230, margin=dict(l=20, r=20, t=50, b=10))
+    fig.update_layout(height=240, margin=dict(l=45, r=45, t=50, b=10))
     return fig
 
 
